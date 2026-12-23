@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0b2b3a">
+<meta name="mobile-web-app-capable" content="yes">
+<title>اوقات شرعی ایران</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { margin:0; padding:0; color:#f1f8f6; background:#0b2b3a;
+    font-family:"Vazirmatn","Noto Naskh Arabic","Noto Sans Arabic",Tahoma,"Segoe UI",Roboto,sans-serif; }
+  body { min-height:100vh; min-height:100dvh; background:linear-gradient(165deg,#0b2b3a 0%,#0f4553 42%,#146259 100%) fixed;
+         -webkit-text-size-adjust:100%; touch-action:manipulation; }
+  button, input { font-family:inherit; }
+  button { cursor:pointer; }
+  .hidden { display:none !important; }
+  .ltr { direction:ltr; unicode-bidi:embed; display:inline-block; }
+  #app { max-width:540px; margin:0 auto; min-height:100vh; min-height:100dvh; display:flex; flex-direction:column;
+         padding:0 12px calc(10px + env(safe-area-inset-bottom)); }
+
+  /* ---------- نوار بالا ---------- */
+  .top { position:sticky; top:0; z-index:20; margin:0 -12px 10px; padding:calc(10px + env(safe-area-inset-top)) 14px 10px;
+         display:flex; align-items:center; justify-content:space-between; gap:10px;
+         background:rgba(8,30,40,.78); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
+         border-bottom:1px solid rgba(244,207,125,.25); }
+  .brand { display:flex; align-items:center; gap:10px; min-width:0; }
+  .logo { font-size:26px; filter:drop-shadow(0 2px 6px rgba(244,207,125,.45)); }
+  .t1 { font-size:18px; font-weight:bold; color:#f4cf7d; line-height:1.25; white-space:nowrap; }
+  .t2 { font-size:11px; color:#a9c7c2; white-space:nowrap; }
+  .exit { flex:0 0 auto; border:0; color:#fff; font-weight:bold; font-size:13.5px; padding:9px 15px; border-radius:13px;
+          background:linear-gradient(135deg,#ff8a8a,#e04a62); box-shadow:0 4px 14px rgba(224,74,98,.4); }
+  .exit:active { filter:brightness(.9); }
+
+  /* ---------- کارت‌ها ---------- */
+  .card { background:rgba(255,255,255,.075); border:1px solid rgba(255,255,255,.14); border-radius:20px; padding:12px; margin-bottom:12px;
+          -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); box-shadow:0 8px 24px rgba(0,0,0,.18); }
+
+  /* ---------- نوار جستجو ---------- */
+  .sbox { display:flex; align-items:center; gap:8px; background:#f3fbf8; border-radius:16px; padding:3px 12px;
+          box-shadow:0 6px 18px rgba(0,0,0,.28), inset 0 0 0 2px transparent; transition:box-shadow .15s; }
+  .sbox:focus-within { box-shadow:0 6px 18px rgba(0,0,0,.28), inset 0 0 0 2px #f4cf7d; }
+  .sbox .si { font-size:18px; }
+  #q { flex:1 1 auto; min-width:0; border:0; outline:0; background:transparent; color:#0b3b3a; font-size:15.5px; padding:11px 0; }
+  #q::placeholder { color:#6f9a94; }
+  #qc { border:0; background:#d6ebe6; color:#0b3b3a; width:26px; height:26px; border-radius:50%; font-size:12px; line-height:1; padding:0; }
+  #pick { margin-top:10px; }
+  .plabel { font-size:12.5px; color:#a9c7c2; margin:2px 4px 4px; display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .chips { max-height:270px; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:2px; }
+  .chip { display:inline-block; margin:4px 3px; padding:9px 15px; border-radius:22px; font-size:14px; color:#eaf6f3;
+          background:rgba(255,255,255,.11); border:1px solid rgba(255,255,255,.16); }
+  .chip:active { background:rgba(255,255,255,.22); }
+  .chip.on { background:linear-gradient(135deg,#f9e2a0,#e9b949); color:#2b2200; font-weight:bold; border-color:transparent; }
+  .chip small { font-size:11px; opacity:.7; margin-right:5px; }
+  .chip.back { background:rgba(244,207,125,.16); border-color:rgba(244,207,125,.45); color:#f4cf7d; }
+  .none { font-size:13px; color:#a9c7c2; padding:8px 4px; }
+  .sum { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+  .sum .loc { font-size:15px; font-weight:bold; }
+  .sum .loc span { color:#a9c7c2; font-weight:normal; font-size:13px; }
+  .mini { border:0; border-radius:12px; padding:7px 12px; font-size:12.5px; color:#2b2200; background:linear-gradient(135deg,#f9e2a0,#e9b949); font-weight:bold; margin-right:6px; }
+  .mini.alt { background:rgba(255,255,255,.14); color:#eaf6f3; font-weight:normal; }
+  details.manual { margin-top:8px; }
+  details.manual summary { font-size:12.5px; color:#a9c7c2; padding:6px 4px; cursor:pointer; }
+  .mrow { display:flex; gap:6px; margin-top:6px; }
+  .mrow input { flex:1 1 0; min-width:0; border:0; border-radius:12px; padding:10px; font-size:14px; background:#f3fbf8; color:#0b3b3a; outline:0; direction:ltr; text-align:center; }
+  .mrow input.nm { direction:rtl; text-align:right; }
+  .merr { font-size:12px; color:#ffb4b4; margin-top:5px; min-height:16px; }
+
+  /* ---------- اوقات شرعی ---------- */
+  .th { text-align:center; margin-bottom:10px; }
+  .where { font-size:19px; font-weight:bold; color:#f4cf7d; }
+  .sub { font-size:12px; color:#a9c7c2; }
+  .daybox { display:flex; align-items:center; gap:8px; padding:8px; border-radius:16px; margin-bottom:8px;
+            background:linear-gradient(135deg,rgba(130,215,190,.22),rgba(110,170,255,.18)); border:1px solid rgba(255,255,255,.16); }
+  .daybox .mid { flex:1 1 auto; text-align:center; min-width:0; }
+  .dlabel { font-size:11.5px; color:#bfe3dc; }
+  .dbig { font-size:17px; font-weight:bold; margin:1px 0; }
+  .dsm { font-size:11.5px; color:#cfe6e1; line-height:1.7; }
+  .dsm .gc { color:#9fd0ff; } .dsm .hc { color:#f4cf7d; }
+  .dnav { flex:0 0 auto; width:38px; height:38px; border:0; border-radius:12px; font-size:15px; color:#eaf6f3; background:rgba(255,255,255,.16); }
+  .dnav:active { background:rgba(255,255,255,.3); }
+  .dnav.off { opacity:.25; }
+  .todaybtn { display:inline-block; margin-top:3px; border:0; border-radius:10px; padding:3px 12px; font-size:11.5px; color:#fff; background:#2f9e63; }
+  .pr { display:flex; align-items:center; gap:10px; padding:11px 14px; border-radius:16px; margin-bottom:8px; color:#fff;
+        box-shadow:0 6px 16px rgba(0,0,0,.2); }
+  .pr .ic { font-size:23px; flex:0 0 30px; text-align:center; }
+  .pr .lb { flex:1 1 auto; font-size:16px; font-weight:bold; }
+  .pr .tm { font-size:26px; font-weight:bold; letter-spacing:.5px; font-variant-numeric:tabular-nums; direction:ltr; }
+  .pr .tm small { font-size:11px; font-weight:normal; margin-right:6px; opacity:.9; direction:rtl; display:inline-block; }
+  .pr.fajr { background:linear-gradient(135deg,#4a63c9,#8a5fd0); }
+  .pr.sun  { background:linear-gradient(135deg,#f08a4b,#f2b84f); }
+  .pr.noon { background:linear-gradient(135deg,#f6d77c,#eab33f); color:#2b2200; }
+  .pr.mag  { background:linear-gradient(135deg,#ee6d7a,#c24e8c); }
+  .pr.mid  { background:linear-gradient(135deg,#2c3c80,#5b4aa5); }
+  .note { font-size:11px; color:#a9c7c2; line-height:1.8; margin-top:4px; text-align:center; }
+
+  /* ---------- تبدیل تاریخ ---------- */
+  .card.conv { background:linear-gradient(160deg,rgba(160,130,255,.20),rgba(80,200,210,.10)); }
+  .conv h3 { margin:0 0 8px; font-size:16.5px; color:#e4dcff; }
+  .seg { display:flex; gap:6px; margin-bottom:8px; }
+  .seg button { flex:1 1 0; border:0; border-radius:12px; padding:9px 4px; font-size:13.5px; color:#eaf6f3; background:rgba(255,255,255,.12); }
+  .seg button.on { background:linear-gradient(135deg,#b9a2ff,#7f9bff); color:#10143a; font-weight:bold; }
+  .dbar { display:flex; gap:6px; }
+  #dIn { flex:1 1 auto; min-width:0; border:0; outline:0; border-radius:14px; padding:12px 14px; font-size:17px; text-align:center; direction:ltr;
+         background:#f6f4ff; color:#1d1a4d; letter-spacing:1px; box-shadow:inset 0 0 0 2px transparent; }
+  #dIn:focus { box-shadow:inset 0 0 0 2px #b9a2ff; }
+  #dToday { flex:0 0 auto; border:0; border-radius:14px; padding:0 14px; font-size:13px; background:#2f9e63; color:#fff; }
+  .hint { font-size:11.5px; color:#bdb6e6; margin:6px 2px 8px; }
+  .derr { color:#ffb4b4; font-size:13px; padding:6px 2px; }
+  .rrow { border-radius:14px; padding:9px 12px; margin-top:7px; background:rgba(255,255,255,.08); border-right:5px solid #888; }
+  .rrow.j { border-right-color:#7be0a8; } .rrow.h { border-right-color:#f4cf7d; } .rrow.g { border-right-color:#8ec9ff; }
+  .rrow .rl { font-size:12px; color:#cfd6f5; }
+  .rrow .num { font-size:20px; font-weight:bold; letter-spacing:1px; font-variant-numeric:tabular-nums; }
+  .rrow.j .num { color:#9be3b8; } .rrow.h .num { color:#f4cf7d; } .rrow.g .num { color:#9fd0ff; }
+  .rrow .nm { font-size:14px; margin-top:2px; }
+  .wdchip { display:inline-block; margin-top:6px; padding:3px 12px; border-radius:12px; font-size:12.5px; background:rgba(255,255,255,.14); }
+  .approx { font-size:11px; color:#f4cf7d; margin-top:6px; line-height:1.7; }
+
+  /* ---------- پایین ---------- */
+  .credit { margin-top:auto; padding:12px 0 4px; text-align:center; font-size:13px; color:#f4cf7d; letter-spacing:.3px; }
+  .credit:before, .credit:after { content:"✦"; margin:0 10px; font-size:10px; opacity:.7; }
+  #fsHint { position:fixed; left:50%; bottom:calc(46px + env(safe-area-inset-bottom)); transform:translateX(-50%); z-index:80;
+            background:rgba(5,20,28,.94); color:#f1f8f6; border:1px solid rgba(244,207,125,.5); border-radius:20px;
+            padding:8px 16px; font-size:12.5px; pointer-events:none; display:none; white-space:nowrap; }
+  #fsHint.show { display:block; }
+  #exitOv { position:fixed; left:0; top:0; right:0; bottom:0; z-index:100; display:none; align-items:center; justify-content:center; padding:24px;
+            background:linear-gradient(165deg,#0b2b3a,#146259); text-align:center; }
+  #exitOv.show { display:flex; }
+  #exitOv .bx { max-width:360px; }
+  #exitOv .big { font-size:46px; margin-bottom:8px; }
+  #exitOv p { line-height:2; font-size:14.5px; color:#dcefeb; }
+  #exitOv button { margin-top:14px; border:0; border-radius:14px; padding:11px 26px; font-size:14px; font-weight:bold; color:#2b2200; background:linear-gradient(135deg,#f9e2a0,#e9b949); }
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <div class="brand">
+      <span class="logo">🕌</span>
+      <div><div class="t1">اوقات شرعی ایران</div><div class="t2">همه‌ی استان‌ها و شهرها • کاملاً آفلاین</div></div>
+    </div>
+    <button class="exit" id="bExit" type="button">⏻ خروج</button>
+  </header>
+
+  <section class="card">
+    <div class="sbox">
+      <span class="si">🔍</span>
+      <input id="q" type="search" placeholder="جستجوی استان (یا شهر)..." autocomplete="off" autocapitalize="off" spellcheck="false">
+      <button id="qc" class="hidden" type="button" aria-label="پاک کردن">✕</button>
+    </div>
+    <div id="pick"></div>
+    <details class="manual" id="manual">
+      <summary>📌 شهر یا روستای دیگر؟ (وارد کردن مختصات جغرافیایی)</summary>
+      <div class="mrow"><input id="mLat" inputmode="decimal" placeholder="عرض (مثلاً 35.70)"><input id="mLon" inputmode="decimal" placeholder="طول (مثلاً 51.40)"></div>
+      <div class="mrow"><input id="mName" class="nm" placeholder="نام (اختیاری)"><button class="mini" id="mGo" type="button">محاسبه</button></div>
+      <div class="merr" id="mErr"></div>
+    </details>
+  </section>
+
+  <section id="timesBox"></section>
+
+  <section class="card conv">
+    <h3>🔄 تبدیل تاریخ</h3>
+    <div class="seg" id="seg">
+      <button type="button" data-t="j" class="on">شمسی</button>
+      <button type="button" data-t="h">قمری</button>
+      <button type="button" data-t="g">میلادی</button>
+    </div>
+    <div class="dbar">
+      <input id="dIn" type="text" inputmode="numeric" autocomplete="off" placeholder="۱۴۰۵/۰۹/۲۹">
+      <button id="dToday" type="button">امروز</button>
+    </div>
+    <div class="hint">نوع تاریخ را انتخاب و به‌صورت سال/ماه/روز بنویسید (جداکننده: / یا . یا -). مثلاً ۱۴۰۵/۰۹/۲۹ یا 2026-12-20</div>
+    <div id="dOut"></div>
+  </section>
+
+  <footer class="credit">تهیه و تنظیم حسین اسدی</footer>
+</div>
+
+<div id="fsHint">برای نمایش تمام‌صفحه، یک بار صفحه را لمس کنید</div>
+<div id="exitOv">
+  <div class="bx">
+    <div class="big">🌙</div>
+    <p>برای بستن کامل برنامه، دکمه‌ی خانه (Home) یا فهرست برنامه‌های اخیر (Recents) گوشی را بزنید و برنامه را ببندید.</p>
+    <button type="button" id="exitBack">بازگشت به برنامه</button>
+  </div>
+</div>
+
+<script>
+/* =====================================================================
+   اوقات شرعی شهرهای ایران — کاملاً آفلاین
+   ===================================================================== */
+var PROV = [["آذربایجان شرقی",[["تبریز",38.08,46.29],["مراغه",37.39,46.24],["مرند",38.43,45.77],["میانه",37.42,47.71],["اهر",38.48,47.07],["بناب",37.34,46.06],["شبستر",38.18,45.7],["سراب",37.94,47.54],["هشترود",37.48,47.05],["هریس",38.25,47.12],["بستان‌آباد",37.85,46.84],["جلفا",38.94,45.63],["ملکان",37.14,46.17],["عجب‌شیر",37.48,45.89],["آذرشهر",37.76,45.98],["اسکو",37.92,46.12],["کلیبر",38.87,47.04],["ورزقان",38.51,46.65],["هادی‌شهر",38.85,45.66]]],["آذربایجان غربی",[["ارومیه",37.55,45.07],["خوی",38.55,44.95],["میاندوآب",36.97,46.1],["مهاباد",36.76,45.72],["بوکان",36.52,46.21],["سلماس",38.2,44.77],["پیرانشهر",36.7,45.14],["سردشت",36.16,45.48],["نقده",36.96,45.39],["ماکو",39.3,44.52],["تکاب",36.4,47.11],["شاهین‌دژ",36.68,46.57],["اشنویه",37.04,45.1],["چالدران",39.07,44.39],["پلدشت",39.35,45.05]]],["اردبیل",[["اردبیل",38.25,48.3],["پارس‌آباد",39.65,47.92],["مشگین‌شهر",38.4,47.68],["خلخال",37.62,48.52],["گرمی",39.03,48.08],["بیله‌سوار",39.38,48.36],["نمین",38.43,48.48],["نیر",38.03,48.0],["سرعین",38.15,48.07]]],["اصفهان",[["اصفهان",32.65,51.67],["کاشان",33.98,51.41],["نجف‌آباد",32.63,51.37],["خمینی‌شهر",32.69,51.52],["شاهین‌شهر",32.86,51.55],["شهرضا",32.01,51.87],["فلاورجان",32.56,51.5],["مبارکه",32.35,51.5],["گلپایگان",33.45,50.29],["خوانسار",33.22,50.32],["نطنز",33.51,51.92],["اردستان",33.38,52.37],["نایین",32.86,53.09],["سمیرم",31.41,51.57],["داران",32.99,50.41],["فریدون‌شهر",32.94,50.12],["چادگان",32.77,50.64],["زرین‌شهر",32.39,51.37],["خور",33.78,55.08],["تیران",32.7,51.15],["آران و بیدگل",34.06,51.48],["زواره",33.45,52.47],["کوهپایه",32.72,52.44],["فولادشهر",32.48,51.43],["دولت‌آباد",32.8,51.67]]],["البرز",[["کرج",35.84,50.94],["فردیس",35.73,50.98],["نظرآباد",35.95,50.6],["هشتگرد",35.96,50.73],["طالقان",36.17,50.76],["اشتهارد",35.73,50.37],["محمدشهر",35.8,50.89],["کمال‌شهر",35.86,50.88]]],["ایلام",[["ایلام",33.64,46.42],["دهلران",32.69,47.27],["آبدانان",32.99,47.42],["مهران",33.12,46.17],["ایوان",33.83,46.31],["دره‌شهر",33.14,47.37],["سرابله",33.77,46.57]]],["بوشهر",[["بوشهر",28.97,50.84],["برازجان",29.27,51.22],["کنگان",27.83,52.06],["گناوه",29.58,50.52],["جم",27.83,52.32],["دیر",27.84,51.94],["دیلم",30.05,50.16],["عسلویه",27.47,52.61],["خورموج",28.65,51.38],["اهرم",28.88,51.28],["خارگ",29.25,50.31],["بندر ریگ",29.48,50.65]]],["تهران",[["تهران",35.69,51.39],["ری",35.59,51.44],["تجریش (شمیرانات)",35.8,51.43],["اسلامشهر",35.55,51.23],["ورامین",35.33,51.65],["پاکدشت",35.47,51.69],["شهریار",35.66,51.06],["ملارد",35.67,50.98],["قدس",35.72,51.11],["رباط‌کریم",35.48,51.08],["پیشوا",35.3,51.72],["قرچک",35.43,51.58],["دماوند",35.72,52.07],["فیروزکوه",35.76,52.78],["پردیس",35.74,51.78],["بومهن",35.73,51.87]]],["چهارمحال و بختیاری",[["شهرکرد",32.33,50.86],["بروجن",31.97,51.3],["فارسان",32.26,50.57],["لردگان",31.51,50.83],["چلگرد (کوهرنگ)",32.46,50.12],["اردل",31.99,50.66],["سامان",32.45,50.92],["فرخ‌شهر",32.28,50.99]]],["خراسان جنوبی",[["بیرجند",32.87,59.22],["قائن",33.72,59.18],["طبس",33.6,56.92],["نهبندان",31.54,60.03],["سربیشه",32.58,59.8],["فردوس",34.02,58.17],["بشرویه",33.87,57.43],["سرایان",33.86,58.52],["خوسف",32.78,58.89]]],["خراسان رضوی",[["مشهد",36.3,59.6],["نیشابور",36.21,58.8],["سبزوار",36.21,57.68],["تربت حیدریه",35.27,59.22],["قوچان",37.11,58.51],["کاشمر",35.24,58.47],["گناباد",34.35,58.68],["تربت جام",35.24,60.62],["تایباد",34.74,60.78],["سرخس",36.55,61.16],["چناران",36.64,59.12],["فریمان",35.7,59.85],["خواف",34.58,60.14],["درگز",37.45,59.11],["بردسکن",35.26,57.97],["رشتخوار",34.97,59.62],["بجستان",34.52,58.18],["مه‌ولات (فیض‌آباد)",35.02,58.78],["کلات",37.04,59.76]]],["خراسان شمالی",[["بجنورد",37.47,57.33],["شیروان",37.41,57.93],["اسفراین",37.07,57.51],["جاجرم",36.95,56.38],["آشخانه",37.56,56.77],["فاروج",37.23,58.22]]],["خوزستان",[["اهواز",31.32,48.67],["آبادان",30.34,48.3],["خرمشهر",30.43,48.17],["دزفول",32.38,48.4],["اندیمشک",32.46,48.36],["شوشتر",32.05,48.85],["ماهشهر",30.56,49.2],["بهبهان",30.6,50.24],["ایذه",31.83,49.87],["مسجدسلیمان",31.94,49.3],["شوش",32.19,48.24],["رامهرمز",31.28,49.6],["سوسنگرد",31.56,48.18],["هندیجان",30.24,49.71],["بندر امام خمینی",30.43,49.08],["شادگان",30.65,48.66],["امیدیه",30.75,49.7],["باغ‌ملک",31.52,49.88],["لالی",32.33,49.09],["دهدز",31.72,50.32],["هویزه",31.46,48.07],["گتوند",32.25,48.82],["رامشیر",30.89,49.41],["ملاثانی",31.6,48.88]]],["زنجان",[["زنجان",36.68,48.48],["ابهر",36.15,49.22],["خرمدره",36.2,49.19],["قیدار",36.11,48.59],["ماه‌نشان",36.74,47.67],["سلطانیه",36.43,48.8]]],["سمنان",[["سمنان",35.57,53.4],["شاهرود",36.42,54.97],["دامغان",36.17,54.35],["گرمسار",35.22,52.34],["مهدی‌شهر",35.7,53.35],["سرخه",35.46,53.2],["میامی",36.41,55.65],["آرادان",35.25,52.49],["بسطام",36.48,54.99]]],["سیستان و بلوچستان",[["زاهدان",29.5,60.86],["چابهار",25.29,60.64],["ایرانشهر",27.2,60.69],["زابل",31.03,61.5],["سراوان",27.37,62.33],["خاش",28.22,61.22],["نیک‌شهر",26.22,60.21],["کنارک",25.36,60.4],["سرباز",26.63,61.26],["راسک",26.24,61.4],["میرجاوه",29.0,61.45],["زهک",30.89,61.68],["فنوج",26.58,59.64]]],["فارس",[["شیراز",29.59,52.58],["مرودشت",29.87,52.8],["جهرم",28.5,53.56],["فسا",28.94,53.65],["لار",27.68,54.34],["کازرون",29.62,51.65],["آباده",31.16,52.65],["داراب",28.75,54.54],["فیروزآباد",28.84,52.57],["نی‌ریز",29.2,54.33],["اقلید",30.9,52.69],["نورآباد ممسنی",30.12,51.52],["لامرد",27.34,53.19],["استهبان",29.13,54.04],["سپیدان",30.26,51.99],["سروستان",29.27,53.22],["گراش",27.67,54.14],["خنج",27.89,53.43],["فراشبند",28.86,52.09],["قیر",28.48,53.03],["ارسنجان",29.91,53.31],["کوار",29.2,52.69],["زرقان",29.78,52.72]]],["قزوین",[["قزوین",36.27,50.0],["تاکستان",36.07,49.7],["بوئین‌زهرا",35.77,50.05],["آبیک",36.04,50.53],["آوج",35.58,49.22]]],["قم",[["قم",34.64,50.88]]],["کردستان",[["سنندج",35.31,46.99],["سقز",36.25,46.27],["بانه",35.99,45.89],["مریوان",35.52,46.18],["قروه",35.17,47.8],["کامیاران",34.8,46.93],["بیجار",35.87,47.6],["دیواندره",35.91,47.02],["دهگلان",35.28,47.42],["سروآباد",35.31,46.37]]],["کرمان",[["کرمان",30.28,57.08],["رفسنجان",30.41,56.0],["سیرجان",29.45,55.68],["جیرفت",28.67,57.74],["بم",29.11,58.36],["زرند",30.81,56.57],["کهنوج",27.95,57.7],["بردسیر",29.93,56.57],["راور",31.27,56.8],["شهربابک",30.12,55.12],["بافت",29.23,56.6],["عنبرآباد",28.48,57.85],["قلعه‌گنج",27.52,57.88],["منوجان",27.41,57.5],["فهرج",28.95,58.89],["نرماشیر",28.95,58.69],["انار",30.88,55.28],["کوهبنان",31.41,56.28],["گلباف",29.88,57.73],["ماهان",30.07,57.29]]],["کرمانشاه",[["کرمانشاه",34.31,47.07],["اسلام‌آباد غرب",34.11,46.53],["سرپل ذهاب",34.46,45.86],["قصر شیرین",34.52,45.58],["کنگاور",34.5,47.97],["صحنه",34.48,47.69],["هرسین",34.27,47.58],["سنقر",34.78,47.6],["پاوه",35.04,46.36],["جوانرود",34.8,46.49],["گیلانغرب",34.14,45.92],["روانسر",34.71,46.65]]],["کهگیلویه و بویراحمد",[["یاسوج",30.67,51.59],["دهدشت",30.79,50.57],["گچساران (دوگنبدان)",30.36,50.8],["سی‌سخت",30.87,51.45]]],["گلستان",[["گرگان",36.84,54.43],["گنبدکاووس",37.25,55.17],["علی‌آباد کتول",36.91,54.87],["آق‌قلا",37.02,54.45],["بندر ترکمن",36.9,54.07],["آزادشهر",37.09,55.17],["کردکوی",36.79,54.11],["مینودشت",37.23,55.38],["کلاله",37.38,55.49],["رامیان",37.01,55.14],["بندر گز",36.77,53.95],["گمیشان",37.07,54.1],["مراوه‌تپه",37.9,55.95],["گالیکش",37.28,55.43]]],["گیلان",[["رشت",37.28,49.58],["بندر انزلی",37.47,49.46],["لاهیجان",37.21,50.0],["لنگرود",37.2,50.15],["آستارا",38.43,48.87],["هشتپر (تالش)",37.8,48.9],["صومعه‌سرا",37.31,49.32],["فومن",37.22,49.31],["رودسر",37.14,50.29],["رودبار",36.82,49.41],["آستانه اشرفیه",37.26,49.96],["املش",37.12,50.18],["سیاهکل",37.15,49.87],["رضوانشهر",37.55,49.14],["ماسال",37.36,49.13]]],["لرستان",[["خرم‌آباد",33.49,48.35],["بروجرد",33.9,48.76],["دورود",33.5,49.06],["الیگودرز",33.4,49.69],["ازنا",33.46,49.46],["نورآباد",34.07,47.97],["کوهدشت",33.53,47.6],["پلدختر",33.15,47.72],["الشتر",33.86,48.26]]],["مازندران",[["ساری",36.56,53.06],["بابل",36.55,52.68],["آمل",36.47,52.35],["قائم‌شهر",36.46,52.86],["بهشهر",36.69,53.55],["نکا",36.65,53.3],["چالوس",36.65,51.42],["تنکابن",36.8,50.87],["رامسر",36.9,50.65],["نوشهر",36.65,51.5],["بابلسر",36.7,52.66],["محمودآباد",36.63,52.26],["فریدونکنار",36.69,52.52],["جویبار",36.64,52.92],["نور",36.57,52.01],["کلاردشت",36.5,51.15],["گلوگاه",36.73,53.8]]],["مرکزی",[["اراک",34.09,49.69],["ساوه",35.02,50.36],["خمین",33.64,50.08],["محلات",33.91,50.45],["دلیجان",33.99,50.68],["شازند",33.93,49.41],["تفرش",34.69,50.01],["آشتیان",34.52,50.0],["کمیجان",34.72,49.36]]],["هرمزگان",[["بندرعباس",27.19,56.27],["قشم",26.96,56.27],["کیش",26.56,53.98],["بندر لنگه",26.56,54.88],["میناب",27.15,57.08],["جاسک",25.64,57.77],["حاجی‌آباد",28.31,55.9],["بستک",27.2,54.37],["رودان",27.44,57.19],["بندر خمیر",26.95,55.59],["ابوموسی",25.87,55.03],["سیریک",26.52,57.1]]],["همدان",[["همدان",34.8,48.51],["ملایر",34.3,48.82],["نهاوند",34.19,48.37],["تویسرکان",34.55,48.44],["اسدآباد",34.78,48.12],["کبودرآهنگ",35.21,48.72],["رزن",35.38,49.03],["بهار",34.91,48.44]]],["یزد",[["یزد",31.9,54.37],["میبد",32.25,54.02],["اردکان",32.31,54.02],["بافق",31.61,55.4],["ابرکوه",31.13,53.28],["تفت",31.75,54.21],["مهریز",31.59,54.43]]]];
+
+/* =====================================================================
+   هسته‌ی محاسبات: تبدیل تاریخ و اوقات شرعی (بدون نیاز به اینترنت)
+   ===================================================================== */
+var DAYMS = 86400000;
+
+/* ---------- تبدیل تاریخ (روش jalaali-js) ---------- */
+function div(a, b) { return ~~(a / b); }
+function mod(a, b) { return a - ~~(a / b) * b; }
+var JBREAKS = [-61, 9, 38, 199, 426, 686, 756, 818, 1111, 1181, 1210, 1635, 2060, 2097, 2192, 2262, 2324, 2394, 2456, 3178];
+
+function jalCal(jy) {
+  var bl = JBREAKS.length, gy = jy + 621, leapJ = -14, jp = JBREAKS[0], jm, jump = 0, leap, leapG, march, n, i;
+  if (jy < jp || jy >= JBREAKS[bl - 1]) throw new Error('range');
+  for (i = 1; i < bl; i += 1) {
+    jm = JBREAKS[i]; jump = jm - jp;
+    if (jy < jm) break;
+    leapJ = leapJ + div(jump, 33) * 8 + div(mod(jump, 33), 4);
+    jp = jm;
+  }
+  n = jy - jp;
+  leapJ = leapJ + div(n, 33) * 8 + div(mod(n, 33) + 3, 4);
+  if (mod(jump, 33) === 4 && jump - n === 4) leapJ += 1;
+  leapG = div(gy, 4) - div((div(gy, 100) + 1) * 3, 4) - 150;
+  march = 20 + leapJ - leapG;
+  if (jump - n < 6) n = n - jump + div(jump + 4, 33) * 33;
+  leap = mod(mod(n + 1, 33) - 1, 4);
+  if (leap === -1) leap = 4;
+  return { leap: leap, gy: gy, march: march };
+}
+function g2d(gy, gm, gd) {
+  var d = div((gy + div(gm - 8, 6) + 100100) * 1461, 4) + div(153 * mod(gm + 9, 12) + 2, 5) + gd - 34840408;
+  d = d - div(div(gy + 100100 + div(gm - 8, 6), 100) * 3, 4) + 752;
+  return d;
+}
+function d2g(jdn) {
+  var j = 4 * jdn + 139361631;
+  j = j + div(div(4 * jdn + 183187720, 146097) * 3, 4) * 4 - 3908;
+  var i = div(mod(j, 1461), 4) * 5 + 308;
+  var gd = div(mod(i, 153), 5) + 1, gm = mod(div(i, 153), 12) + 1, gy = div(j, 1461) - 100100 + div(8 - gm, 6);
+  return { y: gy, m: gm, d: gd };
+}
+function j2d(jy, jm, jd) {
+  var r = jalCal(jy);
+  return g2d(r.gy, 3, r.march) + (jm - 1) * 31 - div(jm, 7) * (jm - 7) + jd - 1;
+}
+function d2j(jdn) {
+  var gy = d2g(jdn).y, jy = gy - 621, r = jalCal(jy), jdn1f = g2d(gy, 3, r.march), jd, jm, k;
+  k = jdn - jdn1f;
+  if (k >= 0) {
+    if (k <= 185) { jm = 1 + div(k, 31); jd = mod(k, 31) + 1; return { y: jy, m: jm, d: jd }; }
+    k -= 186;
+  } else {
+    jy -= 1; k += 179;
+    if (r.leap === 1) k += 1;
+  }
+  jm = 7 + div(k, 30); jd = mod(k, 30) + 1;
+  return { y: jy, m: jm, d: jd };
+}
+function jLeap(y) { return jalCal(y).leap === 0; }
+function jMonthLen(y, m) { return m <= 6 ? 31 : (m <= 11 ? 30 : (jLeap(y) ? 30 : 29)); }
+function gMonthLen(y, m) { return [31, ((y % 4 === 0 && y % 100 !== 0) || y % 400 === 0) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1]; }
+
+/* ---------- قمری: جدول رسمی ایران برای ۱۴۴۶–۱۴۴۹ (هم‌خوان با تقویم)، و جدولی برای بقیه ---------- */
+var HS_RAW = [
+ [1446, 9,2025, 3, 2],[1446,10,2025, 3,31],[1446,11,2025, 4,29],[1446,12,2025, 5,28],
+ [1447, 1,2025, 6,27],[1447, 2,2025, 7,26],[1447, 3,2025, 8,25],[1447, 4,2025, 9,24],
+ [1447, 5,2025,10,23],[1447, 6,2025,11,22],[1447, 7,2025,12,22],[1447, 8,2026, 1,21],
+ [1447, 9,2026, 2,19],[1447,10,2026, 3,21],[1447,11,2026, 4,19],[1447,12,2026, 5,18],
+ [1448, 1,2026, 6,16],[1448, 2,2026, 7,16],[1448, 3,2026, 8,14],[1448, 4,2026, 9,13],
+ [1448, 5,2026,10,12],[1448, 6,2026,11,11],[1448, 7,2026,12,11],[1448, 8,2027, 1,10],
+ [1448, 9,2027, 2, 8],[1448,10,2027, 3,10],[1448,11,2027, 4, 8],[1448,12,2027, 5, 8],
+ [1449, 1,2027, 6, 6],[1449, 2,2027, 7, 5],[1449, 3,2027, 8, 4],[1449, 4,2027, 9, 2],
+ [1449, 5,2027,10, 2],[1449, 6,2027,10,31],[1449, 7,2027,11,30],[1449, 8,2027,12,30],
+ [1449, 9,2028, 1,28],[1449,10,2028, 2,27],[1449,11,2028, 3,27]
+];
+var HS = HS_RAW.map(function (r) { return { y: r[0], m: r[1], jdn: g2d(r[2], r[3], r[4]) }; });
+
+function islamicToJd(y, m, d) { return d + Math.ceil(29.5 * (m - 1)) + (y - 1) * 354 + Math.floor((3 + 11 * y) / 30) + 1948439.5 - 1; }
+function tabHijriFromJdn(jdn) {
+  var jd = jdn - 0.5;                             // JDN صحیح (ظهر) → ابتدای همان روز (x.5)
+  var y = Math.floor((30 * (jd - 1948439.5) + 10646) / 10631);
+  var m = Math.min(12, Math.ceil((jd - (29 + islamicToJd(y, 1, 1))) / 29.5) + 1);
+  var d = jd - islamicToJd(y, m, 1) + 1;
+  return { y: y, m: m, d: d };
+}
+function hijriFromJdn(jdn) {
+  var last = HS.length - 1;
+  if (jdn >= HS[0].jdn && jdn < HS[last].jdn) {
+    var k = 0;
+    for (var i = 0; i < HS.length; i++) { if (HS[i].jdn <= jdn) k = i; else break; }
+    return { y: HS[k].y, m: HS[k].m, d: jdn - HS[k].jdn + 1, approx: false };
+  }
+  var t = tabHijriFromJdn(jdn); t.approx = true; return t;
+}
+function hijriMonthInfo(y, m) {                    // {len, start(jdn), approx}
+  for (var i = 0; i < HS.length - 1; i++) {
+    if (HS[i].y === y && HS[i].m === m) return { len: HS[i + 1].jdn - HS[i].jdn, start: HS[i].jdn, approx: false };
+  }
+  var leap = ((14 + 11 * y) % 30) < 11;
+  return { len: (m % 2 === 1) ? 30 : (m === 12 && leap ? 30 : 29), start: Math.round(islamicToJd(y, m, 1) + 0.5), approx: true };
+}
+function hijriToJdn(y, m, d) { var inf = hijriMonthInfo(y, m); return inf.start + d - 1; }
+
+function wdIdx(jdn) { return (jdn + 2) % 7; }       // 0 = شنبه ... 6 = جمعه
+
+/* ---------- اوقات شرعی (روش مؤسسه‌ی ژئوفیزیک دانشگاه تهران؛ الگوریتم PrayTimes) ----------
+   فجر ۱۷٫۷° — طلوع/غروب ۰٫۸۳۳° — مغرب ۴٫۵° — نیمه‌شب شرعی = وسط غروب تا فجر فردا */
+var DTR = Math.PI / 180, RTD = 180 / Math.PI;
+function dsin(d) { return Math.sin(d * DTR); } function dcos(d) { return Math.cos(d * DTR); }
+function dasin(x) { return Math.asin(x) * RTD; } function dacos(x) { return Math.acos(x) * RTD; }
+function datan2(y, x) { return Math.atan2(y, x) * RTD; }
+function fixN(a, b) { a = a - b * Math.floor(a / b); return a < 0 ? a + b : a; }
+function fixAngle(a) { return fixN(a, 360); } function fixHour(a) { return fixN(a, 24); }
+
+function julianDate(y, m, d) {
+  if (m <= 2) { y -= 1; m += 12; }
+  var A = Math.floor(y / 100), B = 2 - A + Math.floor(A / 4);
+  return Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + d + B - 1524.5;
+}
+function sunPosition(jd) {
+  var D = jd - 2451545.0;
+  var g = fixAngle(357.529 + 0.98560028 * D), q = fixAngle(280.459 + 0.98564736 * D);
+  var L = fixAngle(q + 1.915 * dsin(g) + 0.020 * dsin(2 * g));
+  var e = 23.439 - 0.00000036 * D;
+  var RA = datan2(dcos(e) * dsin(L), dcos(L)) / 15;
+  return { decl: dasin(dsin(e) * dsin(L)), eqt: q / 15 - fixN(RA, 24) };
+}
+var TZ = 3.5;   // ایران: UTC+3:30 (از ۱۴۰۱ ساعت تابستانی ندارد)
+
+function rawTimes(gy, gm, gd, lat, lng) {
+  var jd = julianDate(gy, gm, gd) - lng / (15 * 24);
+  function midDay(t) { return fixHour(12 - sunPosition(jd + t).eqt); }
+  function angleTime(angle, t, ccw) {
+    var sp = sunPosition(jd + t), noon = midDay(t);
+    var arg = (-dsin(angle) - dsin(sp.decl) * dsin(lat)) / (dcos(sp.decl) * dcos(lat));
+    if (arg < -1 || arg > 1) return NaN;
+    var t2 = dacos(arg) / 15;
+    return noon + (ccw ? -t2 : t2);
+  }
+  var adj = TZ - lng / 15;
+  return {
+    fajr: angleTime(17.7, 5 / 24, true) + adj,
+    sunrise: angleTime(0.833, 6 / 24, true) + adj,
+    dhuhr: midDay(12 / 24) + adj,
+    sunset: angleTime(0.833, 18 / 24, false) + adj,
+    maghrib: angleTime(4.5, 18 / 24, false) + adj
+  };
+}
+function prayerTimes(gy, gm, gd, lat, lng) {
+  var t = rawTimes(gy, gm, gd, lat, lng);
+  var nd = d2g(g2d(gy, gm, gd) + 1), nt = rawTimes(nd.y, nd.m, nd.d, lat, lng);
+  t.midnight = t.sunset + fixHour(nt.fajr - t.sunset) / 2;     // ممکن است بعد از ۲۴ باشد (بامداد روز بعد)
+  return t;
+}
+function fmtTime(h) {                      // → {s:'HH:MM', next:boolean}
+  if (isNaN(h)) return { s: '--:--', next: false };
+  var next = h >= 24;
+  var t = fixHour(h + 0.5 / 60), hh = Math.floor(t), mm = Math.floor((t - hh) * 60);
+  return { s: (hh < 10 ? '0' : '') + hh + ':' + (mm < 10 ? '0' : '') + mm, next: next };
+}
+
+
+/* =====================================================================
+   رابط کاربری
+   ===================================================================== */
+var $ = function (id) { return document.getElementById(id); };
+var JM  = ['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
+var GM  = ['ژانویه','فوریه','مارس','آوریل','مه','ژوئن','ژوئیه','اوت','سپتامبر','اکتبر','نوامبر','دسامبر'];
+var HN  = ['محرم','صفر','ربیع‌الاول','ربیع‌الثانی','جمادی‌الاول','جمادی‌الثانی','رجب','شعبان','رمضان','شوال','ذی‌القعده','ذی‌الحجه'];
+var WDN = ['شنبه','یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه'];
+
+function toFa(s) { var d = '۰۱۲۳۴۵۶۷۸۹'; return String(s).replace(/\d/g, function (x) { return d.charAt(x); }); }
+function faToEn(s) { return String(s).replace(/[۰-۹]/g, function (c) { return c.charCodeAt(0) - 1776; }).replace(/[٠-٩]/g, function (c) { return c.charCodeAt(0) - 1632; }); }
+function pad2(n) { return (n < 10 ? '0' : '') + n; }
+function norm(s) {
+  return String(s).replace(/[يى]/g, 'ی').replace(/[كک]/g, 'ک').replace(/ة/g, 'ه')
+    .replace(/[\u200c\u200d\u200e\u200f\s]/g, '').replace(/[\u064B-\u065F\u0670]/g, '').toLowerCase();
+}
+function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+
+function todayJdn() { var n = new Date(); return g2d(n.getFullYear(), n.getMonth() + 1, n.getDate()); }
+var MIN_JDN = g2d(2023, 3, 21), MAX_JDN = g2d(2031, 3, 20);
+
+function dateInfo(jdn) {
+  var j = null; try { j = d2j(jdn); } catch (e) {}
+  return { j: j, g: d2g(jdn), h: hijriFromJdn(jdn), wd: wdIdx(jdn) };
+}
+function numFa(y, m, d) { return '<span class="ltr">' + toFa(y + '/' + pad2(m) + '/' + pad2(d)) + '</span>'; }   // روز در سمت راست
+function numEn(y, m, d) { return '<span class="ltr">' + y + '/' + pad2(m) + '/' + pad2(d) + '</span>'; }
+
+/* ---------- وضعیت ---------- */
+var S = { p: 7, c: 0, mode: 'done', jdn: todayJdn(), manual: null, ct: 'j' };
+(function loadSaved() {
+  try {
+    var v = JSON.parse(localStorage.getItem('prayer_sel_v1') || 'null');
+    if (v && v.manual) S.manual = v.manual;
+    else if (v && PROV[v.p] && PROV[v.p][1][v.c]) { S.p = v.p; S.c = v.c; }
+  } catch (e) {}
+})();
+function save() { try { localStorage.setItem('prayer_sel_v1', JSON.stringify(S.manual ? { manual: S.manual } : { p: S.p, c: S.c })); } catch (e) {} }
+
+function curPlace() {
+  if (S.manual) return S.manual;
+  if (S.p >= 0 && S.c >= 0) { var c = PROV[S.p][1][S.c]; return { name: c[0], prov: PROV[S.p][0], lat: c[1], lon: c[2] }; }
+  return null;
+}
+
+/* ---------- استان / شهر ---------- */
+function renderPick() {
+  var q = norm($('q').value), h = '', i, k;
+  $('qc').className = q ? '' : 'hidden';
+  if (q) {
+    var pm = '', cm = '', cnt = 0;
+    for (i = 0; i < PROV.length; i++) if (norm(PROV[i][0]).indexOf(q) >= 0) pm += '<button class="chip" data-a="p" data-i="' + i + '">' + PROV[i][0] + '</button>';
+    for (i = 0; i < PROV.length && cnt < 40; i++)
+      for (k = 0; k < PROV[i][1].length && cnt < 40; k++)
+        if (norm(PROV[i][1][k][0]).indexOf(q) >= 0) { cm += '<button class="chip" data-a="c" data-p="' + i + '" data-i="' + k + '">' + PROV[i][1][k][0] + '<small>' + PROV[i][0] + '</small></button>'; cnt++; }
+    if (pm) h += '<div class="plabel">استان‌ها</div><div class="chips">' + pm + '</div>';
+    if (cm) h += '<div class="plabel">شهرها</div><div class="chips">' + cm + '</div>';
+    if (!pm && !cm) h = '<div class="none">موردی پیدا نشد. می‌توانید مختصات را دستی وارد کنید (پایین همین کادر).</div>';
+  } else if (S.mode === 'prov') {
+    for (i = 0; i < PROV.length; i++) h += '<button class="chip' + (i === S.p ? ' on' : '') + '" data-a="p" data-i="' + i + '">' + PROV[i][0] + '</button>';
+    h = '<div class="plabel">یک استان را انتخاب کنید (' + toFa(PROV.length) + ' استان)</div><div class="chips">' + h + '</div>';
+  } else if (S.mode === 'city' && S.p >= 0) {
+    var cs = PROV[S.p][1];
+    for (k = 0; k < cs.length; k++) h += '<button class="chip' + (k === S.c && !S.manual ? ' on' : '') + '" data-a="c" data-p="' + S.p + '" data-i="' + k + '">' + cs[k][0] + '</button>';
+    h = '<div class="plabel"><span>شهرهای استان ' + PROV[S.p][0] + ' (' + toFa(cs.length) + ' شهر)</span><button class="chip back" data-a="allp">‹ همه‌ی استان‌ها</button></div><div class="chips">' + h + '</div>';
+  } else {
+    var pl = curPlace();
+    if (pl) h = '<div class="sum"><div class="loc">📍 ' + esc(pl.name) + ' <span>‹ ' + esc(pl.prov) + '</span></div><div>' +
+                (S.manual ? '' : '<button class="mini alt" data-a="chcity">تغییر شهر</button>') + '<button class="mini" data-a="allp">تغییر استان</button></div></div>';
+  }
+  $('pick').innerHTML = h;
+}
+
+$('pick').addEventListener('click', function (e) {
+  var t = e.target; while (t && t !== this && !(t.getAttribute && t.getAttribute('data-a'))) t = t.parentNode;
+  if (!t || t === this) return;
+  var a = t.getAttribute('data-a');
+  if (a === 'p') { S.p = +t.getAttribute('data-i'); S.c = -1; S.manual = null; S.mode = 'city'; $('q').value = ''; }
+  else if (a === 'c') { S.p = +t.getAttribute('data-p'); S.c = +t.getAttribute('data-i'); S.manual = null; S.mode = 'done'; $('q').value = ''; save(); }
+  else if (a === 'allp') { S.mode = 'prov'; $('q').value = ''; }
+  else if (a === 'chcity') { S.mode = 'city'; }
+  renderPick(); renderTimes();
+});
+$('q').addEventListener('input', function () { renderPick(); });
+$('qc').addEventListener('click', function () { $('q').value = ''; renderPick(); $('q').focus(); });
+
+/* ---------- مختصات دستی ---------- */
+$('mGo').addEventListener('click', function () {
+  var la = parseFloat(faToEn($('mLat').value).replace('٫', '.').replace(',', '.')), lo = parseFloat(faToEn($('mLon').value).replace('٫', '.').replace(',', '.'));
+  var err = $('mErr');
+  if (isNaN(la) || isNaN(lo)) { err.textContent = 'عرض و طول جغرافیایی را به‌صورت عدد وارد کنید.'; return; }
+  if (la < 24 || la > 40.5 || lo < 43.5 || lo > 63.5) { err.textContent = 'مختصات باید داخل ایران باشد (عرض ۲۴ تا ۴۰٫۵ و طول ۴۳٫۵ تا ۶۳٫۵).'; return; }
+  err.textContent = '';
+  S.manual = { name: ($('mName').value || '').replace(/^\s+|\s+$/g, '') || 'مختصات دستی', prov: 'مختصات دستی (' + toFa(la.toFixed(2)) + '، ' + toFa(lo.toFixed(2)) + ')', lat: la, lon: lo };
+  S.mode = 'done'; save(); $('manual').open = false;
+  renderPick(); renderTimes();
+});
+
+/* ---------- اوقات شرعی ---------- */
+function renderTimes() {
+  var pl = curPlace(), box = $('timesBox');
+  if (!pl) { box.innerHTML = ''; return; }
+  var di = dateInfo(S.jdn), g = di.g, t = prayerTimes(g.y, g.m, g.d, pl.lat, pl.lon);
+  var f = {
+    fajr: fmtTime(t.fajr), sunrise: fmtTime(t.sunrise), dhuhr: fmtTime(t.dhuhr), maghrib: fmtTime(t.maghrib), midnight: fmtTime(t.midnight)
+  };
+  function tm(x) { return toFa(x.s) + (x.next ? '<small>(بامداد فردا)</small>' : ''); }
+  var tj = todayJdn();
+  var big = (di.j ? WDN[di.wd] + ' ' + toFa(di.j.d) + ' ' + JM[di.j.m - 1] + ' ' + toFa(di.j.y) : WDN[di.wd]);
+  var small = '<span class="gc">' + g.d + ' ' + GM[g.m - 1] + ' ' + g.y + '</span> &nbsp;|&nbsp; <span class="hc">' +
+              toFa(di.h.d) + ' ' + HN[di.h.m - 1] + ' ' + toFa(di.h.y) + '</span>';
+  var h = '<section class="card">' +
+    '<div class="th"><div class="where">🕌 اوقات شرعی ' + esc(pl.name) + '</div><div class="sub">' + esc(pl.prov) + '</div></div>' +
+    '<div class="daybox">' +
+      '<button class="dnav' + (S.jdn <= MIN_JDN ? ' off' : '') + '" data-d="-1" aria-label="روز قبل">&#9654;</button>' +
+      '<div class="mid"><div class="dlabel">تاریخ روز</div><div class="dbig">' + big + '</div><div class="dsm">' + small + '</div>' +
+        (S.jdn !== tj ? '<button class="todaybtn" data-d="0">بازگشت به امروز</button>' : '') + '</div>' +
+      '<button class="dnav' + (S.jdn >= MAX_JDN ? ' off' : '') + '" data-d="1" aria-label="روز بعد">&#9664;</button>' +
+    '</div>' +
+    '<div class="pr fajr"><span class="ic">🌌</span><span class="lb">نماز صبح</span><span class="tm">' + tm(f.fajr) + '</span></div>' +
+    '<div class="pr sun"><span class="ic">🌅</span><span class="lb">طلوع آفتاب</span><span class="tm">' + tm(f.sunrise) + '</span></div>' +
+    '<div class="pr noon"><span class="ic">☀️</span><span class="lb">نماز ظهر</span><span class="tm">' + tm(f.dhuhr) + '</span></div>' +
+    '<div class="pr mag"><span class="ic">🌇</span><span class="lb">نماز مغرب</span><span class="tm">' + tm(f.maghrib) + '</span></div>' +
+    '<div class="pr mid"><span class="ic">🌙</span><span class="lb">نیمه شب شرعی</span><span class="tm">' + tm(f.midnight) + '</span></div>' +
+    '<div class="note">به وقت رسمی ایران (UTC+۳:۳۰) • روش مؤسسه‌ی ژئوفیزیک دانشگاه تهران (فجر ۱۷٫۷°، مغرب ۴٫۵°)<br>نیمه شب شرعی: وسط غروب آفتاب تا اذان صبح فردا • ممکن است تا حدود یک دقیقه با تقویم رسمی تفاوت داشته باشد</div>' +
+    '</section>';
+  box.innerHTML = h;
+}
+$('timesBox').addEventListener('click', function (e) {
+  var t = e.target; while (t && t !== this && !(t.getAttribute && t.getAttribute('data-d') !== null && t.getAttribute('data-d') !== undefined)) t = t.parentNode;
+  if (!t || t === this) return;
+  var d = +t.getAttribute('data-d');
+  if (d === 0) S.jdn = todayJdn(); else S.jdn = Math.max(MIN_JDN, Math.min(MAX_JDN, S.jdn + d));
+  renderTimes();
+});
+
+/* ---------- تبدیل تاریخ ---------- */
+function parseDate(str, type) {
+  var s = faToEn(str).replace(/٫/g, '.'), nums = s.match(/\d+/g), a, y, m, d;
+  if (!nums) return { err: 'تاریخ را وارد کنید.' };
+  if (nums.length === 1 && nums[0].length === 8) a = [nums[0].slice(0, 4), nums[0].slice(4, 6), nums[0].slice(6, 8)];
+  else if (nums.length === 3) a = nums;
+  else return { err: 'تاریخ را به‌صورت سال/ماه/روز بنویسید؛ مثلاً ۱۴۰۵/۰۹/۲۹' };
+  var n = [+a[0], +a[1], +a[2]];
+  if (a[0].length >= 3 || n[0] > 31) { y = n[0]; m = n[1]; d = n[2]; }
+  else if (a[2].length >= 3 || n[2] > 31) { d = n[0]; m = n[1]; y = n[2]; }
+  else return { err: 'سال را با چهار رقم بنویسید.' };
+  if (m < 1 || m > 12) return { err: 'شماره‌ی ماه باید بین ۱ تا ۱۲ باشد.' };
+  if (type === 'j') {
+    if (y < 1 || y > 3000) return { err: 'سال شمسی باید بین ۱ تا ۳۰۰۰ باشد.' };
+    if (d < 1 || d > jMonthLen(y, m)) return { err: 'روز نامعتبر است؛ ' + JM[m - 1] + ' ' + toFa(y) + ' دارای ' + toFa(jMonthLen(y, m)) + ' روز است.' };
+    return { jdn: j2d(y, m, d) };
+  }
+  if (type === 'g') {
+    if (y < 1000 || y > 3000) return { err: 'سال میلادی باید بین ۱۰۰۰ تا ۳۰۰۰ باشد.' };
+    if (d < 1 || d > gMonthLen(y, m)) return { err: 'روز نامعتبر است؛ این ماه دارای ' + gMonthLen(y, m) + ' روز است.' };
+    return { jdn: g2d(y, m, d) };
+  }
+  if (y < 1 || y > 3000) return { err: 'سال قمری باید بین ۱ تا ۳۰۰۰ باشد.' };
+  var inf = hijriMonthInfo(y, m);
+  if (d < 1 || d > inf.len) return { err: 'روز نامعتبر است؛ ' + HN[m - 1] + ' ' + toFa(y) + ' دارای ' + toFa(inf.len) + ' روز است.' };
+  return { jdn: inf.start + d - 1 };
+}
+function renderConv() {
+  var r = parseDate($('dIn').value, S.ct), out = $('dOut');
+  if (r.err) { out.innerHTML = '<div class="derr">' + r.err + '</div>'; return; }
+  var di;
+  try { di = dateInfo(r.jdn); if (!di.j) throw 0; } catch (e) { out.innerHTML = '<div class="derr">این تاریخ خارج از محدوده‌ی محاسبه است.</div>'; return; }
+  var h = '<div class="wdchip">روز هفته: ' + WDN[di.wd] + '</div>' +
+    '<div class="rrow j"><div class="rl">شمسی (جلالی)</div><div class="num">' + numFa(di.j.y, di.j.m, di.j.d) + '</div>' +
+      '<div class="nm">' + toFa(di.j.d) + ' ' + JM[di.j.m - 1] + ' ' + toFa(di.j.y) + '</div></div>' +
+    '<div class="rrow h"><div class="rl">قمری (هجری)</div><div class="num">' + numFa(di.h.y, di.h.m, di.h.d) + '</div>' +
+      '<div class="nm">' + toFa(di.h.d) + ' ' + HN[di.h.m - 1] + ' ' + toFa(di.h.y) + '</div></div>' +
+    '<div class="rrow g"><div class="rl">میلادی</div><div class="num">' + numEn(di.g.y, di.g.m, di.g.d) + '</div>' +
+      '<div class="nm">' + di.g.d + ' ' + GM[di.g.m - 1] + ' ' + di.g.y + '</div></div>';
+  if (di.h.approx || S.ct === 'h' && hijriMonthInfo(di.h.y, di.h.m).approx)
+    h += '<div class="approx">تاریخ قمری این روز به روش جدولی (تقریبی) محاسبه شده و ممکن است با رؤیت هلال یک تا دو روز اختلاف داشته باشد. (برای سال‌های ۱۴۴۶ تا ۱۴۴۹ قمری از جدول رسمی ایران استفاده می‌شود.)</div>';
+  out.innerHTML = h;
+}
+$('dIn').addEventListener('input', renderConv);
+$('seg').addEventListener('click', function (e) {
+  var t = e.target; if (!t.getAttribute || !t.getAttribute('data-t')) return;
+  S.ct = t.getAttribute('data-t');
+  var bs = this.getElementsByTagName('button');
+  for (var i = 0; i < bs.length; i++) bs[i].className = bs[i].getAttribute('data-t') === S.ct ? 'on' : '';
+  renderConv();
+});
+function fillToday() {
+  var di = dateInfo(todayJdn()); S.ct = 'j';
+  var bs = $('seg').getElementsByTagName('button');
+  for (var i = 0; i < bs.length; i++) bs[i].className = bs[i].getAttribute('data-t') === 'j' ? 'on' : '';
+  $('dIn').value = toFa(di.j.y + '/' + pad2(di.j.m) + '/' + pad2(di.j.d));
+  renderConv();
+}
+$('dToday').addEventListener('click', fillToday);
+
+/* ---------- خروج ---------- */
+function doExit() {
+  try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen(); } catch (e) {}
+  try { window.close(); } catch (e) {}
+  setTimeout(function () { $('exitOv').className = 'show'; }, 350);     // اگر پنجره بسته نشد (محدودیت اندروید)، راهنما نشان داده می‌شود
+}
+$('bExit').addEventListener('click', doExit);
+$('exitBack').addEventListener('click', function () { $('exitOv').className = ''; });
+
+/* ---------- تمام‌صفحه با اولین لمس (در حالت مرورگر) ---------- */
+var isStandalone = !!((window.matchMedia && (matchMedia('(display-mode: fullscreen)').matches || matchMedia('(display-mode: standalone)').matches)) || navigator.standalone);
+function fsActive() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+function enterFull() {
+  var el = document.documentElement, f = el.requestFullscreen || el.webkitRequestFullscreen;
+  if (!f || fsActive()) return;
+  try {
+    var p = f.call(el, { navigationUI: 'hide' });
+    if (p && p.then) p.then(function () { try { screen.orientation.lock('portrait').catch(function () {}); } catch (e) {} }).catch(function () {});
+  } catch (e) {}
+}
+(function () {
+  if (isStandalone) return;
+  var hint = $('fsHint'); hint.className = 'show';
+  function once() {
+    document.removeEventListener('click', once, true); document.removeEventListener('touchend', once, true);
+    hint.className = ''; enterFull();
+  }
+  document.addEventListener('click', once, true); document.addEventListener('touchend', once, true);
+})();
+
+/* ---------- شروع ---------- */
+renderPick(); renderTimes(); fillToday();
+setInterval(function () {                       // با عوض شدن روز، اگر روی «امروز» بودیم به‌روز شود
+  var tj = todayJdn();
+  if (S.lastToday !== undefined && S.lastToday !== tj && S.jdn === S.lastToday) { S.jdn = tj; renderTimes(); }
+  S.lastToday = tj;
+}, 30000);
+S.lastToday = todayJdn();
+
+/* ثبت Service Worker: بعد از اولین بار باز شدن، برنامه بدون اینترنت هم کار می‌کند */
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+  window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+}
+</script>
+</body>
+</html>
